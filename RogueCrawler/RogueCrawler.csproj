@@ -19,13 +19,13 @@
 
   <ItemGroup>
     <None Update="TextDocs\Data\ArmorTypes.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="TextDocs\Data\ItemMaterials.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="TextDocs\Data\DamageTypes.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="TextDocs\Info\CommandInfo.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
@@ -40,7 +40,7 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TextDocs\Data\WeaponTypes.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="TextDocs\Info\Tips.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>

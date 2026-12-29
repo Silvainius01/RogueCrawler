@@ -8,18 +8,26 @@ namespace RogueCrawler
 {
     class CreatureGenerator : DungeonObjectGenerator<Creature, CreatureGenerationParameters, DungeonCreatureManager>
     {
+        static readonly string[] BasicSkills = new string[] {
+            DungeonConstants.CreatureSkillEvasion
+        };
+
         public override DungeonCreatureManager GenerateObjects(DungeonGenerationParameters dParams, DungeonRoomManager roomManager)
         {
             dParams.Validate();
 
             DungeonCreatureManager creatureManager = new DungeonCreatureManager(roomManager);
             HashSet<DungeonRoom> validRooms = new HashSet<DungeonRoom>(roomManager.rooms, DungeonRoomGenerator.DungeonRoomEquality);
-            CreatureGenerationParameters cParams = new CreatureGenerationParameters(dParams.Qualities)
+
+            CreatureGenerationParameters cParams = new CreatureGenerationParameters(QualityLevel.Normal)
             {
                 LevelRange = DungeonGenerator.GetRelativeLootRange(dParams.PlayerLevel),
-                WeaponChance = 1.0f,
-                SkillRange = Vector2Int.Zero
+                ArmorChance = 0.25f,
+                WeaponChance = 0.75f,
+                MaxArmorPieces = CreatureArmorSlots.TotalSlots,
+                SkillRange = new Vector2Int(0, 30),
             };
+            cParams.QualityBias = dParams.AverageItemQuality;
 
             validRooms.Remove(roomManager.EntranceRoom);
 
@@ -30,11 +38,14 @@ namespace RogueCrawler
                 if (r < dParams.CreatureProbability)
                 {
                     DungeonRoom room = validRooms.RandomItem();
+                    cParams.WeaponQuality = DungeonGenerator.GetRandomQuality();
+                    cParams.ArmorQuality = DungeonGenerator.GetRandomQuality();
+                    cParams.SkillQuality = DungeonGenerator.GetRandomQuality();
                     Creature creature = Generate(cParams);
                     creatureManager.AddObject(creature, room);
 
                     creature.CurrentRoom = room;
-                    if (creatureManager.GetObjectCount(room) > dParams.MaxCreaturesPerRoom)
+                    if (creatureManager.GetObjectCount(room) >= dParams.MaxCreaturesPerRoom)
                         validRooms.Remove(room);
                 }
             }
@@ -65,8 +76,16 @@ namespace RogueCrawler
             }));
             creature.Level = Math.Max(creature.BaseAttributes.CreatureLevel, creature.Level);
 
-            creature.Proficiencies.AddSkillLevel(creature.PrimaryWeapon.WeaponType, 30);
-            creature.Proficiencies.AddSkillLevel(creature.PrimaryWeapon.ObjectName, 30);
+            foreach (string skill in BasicSkills)
+                creature.Proficiencies.AddSkillLevel(skill, CommandEngine.Random.NextInt(cParams.SkillRange));
+            foreach (var armor in creature.Armor.ArmorSlots.Values)
+            {
+                CreatureSkill armorSkill = creature.Proficiencies.GetSkill(armor.ArmorClass);
+                if (armorSkill.Level < 1)
+                    creature.Proficiencies.AddSkillLevel(armorSkill.Name, CommandEngine.Random.NextInt(cParams.SkillRange));
+            }
+            creature.Proficiencies.AddSkillLevel(creature.PrimaryWeapon.WeaponType, CommandEngine.Random.NextInt(cParams.SkillRange));
+            creature.Proficiencies.AddSkillLevel(creature.PrimaryWeapon.ObjectName, CommandEngine.Random.NextInt(cParams.SkillRange));
 
             //CrawlerAttributeSet attributes = creature.MaxAttributes;
             List<(AttributeType attribute, float chance)> attributeRanks = GetAttributeImportance(creature);
@@ -113,7 +132,7 @@ namespace RogueCrawler
 
                 var weaponTypeData = WeaponTypeManager.WeaponTypes[w.WeaponType];
                 attributeRanks[weaponTypeData.MajorAttribute] += 3;
-                attributeRanks[weaponTypeData.MajorAttribute] += 2;
+                attributeRanks[weaponTypeData.MinorAttribute] += 2;
                 return true;
             }
 
@@ -121,9 +140,9 @@ namespace RogueCrawler
                 attributeRanks.Add(attr, 0);
 
             // Add weapon stats to our rankings
-            bool hasWeapon = false;
-            hasWeapon |= AddWeaponStats(creature.PrimaryWeapon);
-            hasWeapon |= AddWeaponStats(creature.SecondaryWeapon);
+            bool hasWeapon = AddWeaponStats(creature.PrimaryWeapon);
+            //hasWeapon |= AddWeaponStats(creature.PrimaryWeapon);
+            //hasWeapon |= AddWeaponStats(creature.SecondaryWeapon);
 
             // If unarmed, add STR and DEX of equal importance.
             if (!hasWeapon)
@@ -155,6 +174,7 @@ namespace RogueCrawler
                     ItemWeaponGenerationPresets.GetParamsForCreature(creature, cParams.WeaponQuality, cParams.QualityBias);
                 weapon = DungeonGenerator.WeaponGenerator.Generate(wParams);
             }
+            else weapon = DungeonGenerator.WeaponGenerator.GenerateUnarmed(creature);
             return weapon;
         }
         CreatureArmorSlots GenerateCreatureArmor(CreatureGenerationParameters cParams, Creature creature)
@@ -218,6 +238,8 @@ namespace RogueCrawler
                 if (CommandEngine.Random.NextFloat() < cParams.ArmorChance)
                 {
                     var aParams = CreatureGenerationPresets.DefaultCreatureArmorParams(cParams);
+
+                    // Add only the slot we already selected.
                     aParams.PossibleArmorSlots.Add(GetRandomSlot());
                     var armor = DungeonGenerator.ArmorGenerator.Generate(aParams);
                     armorSlots.EquipItem(armor);
@@ -229,31 +251,5 @@ namespace RogueCrawler
                 armorSlots.EquipItem(DungeonGenerator.ArmorGenerator.GenerateUnarmoredSlot(slot));
             return armorSlots;
         }
-
-
-        // Code for generating X creatures, with at most Y creatures per room.
-        //void CreatureCountMethod()
-        //{
-        //    HashSet<DungeonRoom> validRooms = new HashSet<DungeonRoom>(roomManager.rooms, DungeonRoomGenerator.DungeonRoomEquality);
-
-        //    validRooms.Remove(roomManager.EntranceRoom);
-        //    for (int i = 0; i < totalCreatures && validRooms.Any();)
-        //    {
-        //        // Fill the room up to the randomly selected amount, or until the room is full.
-        //        for (int j = 0; j < ObjectsInRoom && validRooms.Any(); ++i, ++j)
-        //        {
-        //            Creature c = Generate(cParams);
-        //            DungeonRoom rRoom = validRooms.RandomItem();
-        //            creatureManager.AddObject(c, rRoom);
-
-        //            // Remove the room and stop adding creatures if the room is filled completely
-        //            if (creatureManager.ObjectsInRoom(rRoom) >= dParams.RoomCreatureRange.Y)
-        //            {
-        //                validRooms.Remove(rRoom);
-        //                break;
-        //            }
-        //        }
-        //    }
-        //}
     }
 }

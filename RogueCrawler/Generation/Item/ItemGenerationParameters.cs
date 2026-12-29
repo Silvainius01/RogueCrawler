@@ -20,8 +20,8 @@ namespace RogueCrawler
         public MaterialTypeData Material { get; set; } = MaterialTypeManager.DefaultMaterial;
 
         public float QualityOverride = -1.0f;
-        public QualityLevel Quality { get => Qualities[0]; }
-        public QualityLevel QualityBias { get => Qualities[1]; }
+        public QualityLevel Quality { get => Qualities[0]; set { Qualities[0] = value; } }
+        public QualityLevel QualityBias { get => Qualities[1]; set { Qualities[1] = value; } }
 
         public ItemGenerationParameters(IEnumerable<QualityLevel> qualities) : base(qualities) { }
         public ItemGenerationParameters(params QualityLevel[] qualities) : base(qualities) { }

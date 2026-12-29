@@ -20,11 +20,11 @@ namespace RogueCrawler
         public float ArmorChance { get; set; } = -1;
 
         public const int numQualities = 5;
-        public QualityLevel QualityBias { get => Qualities[0]; }
-        public QualityLevel WeaponQuality { get => Qualities[1]; }
-        public QualityLevel ArmorQuality { get => Qualities[3]; }
-        public QualityLevel SkillQuality { get => Qualities[4]; }
-        public QualityLevel LevelQuality { get=> Qualities[5]; }
+        public QualityLevel QualityBias { get => Qualities[0]; set { Qualities[0] = value; } }
+        public QualityLevel WeaponQuality { get => Qualities[1]; set { Qualities[1] = value; } }
+        public QualityLevel ArmorQuality { get => Qualities[2]; set { Qualities[2] = value; } }
+        public QualityLevel SkillQuality { get => Qualities[3]; set { Qualities[3] = value; } }
+        public QualityLevel LevelQuality { get=> Qualities[4]; set { Qualities[4] = value; } }
 
         public CreatureGenerationParameters(QualityLevel quality) : base(numQualities, quality) { }
         public CreatureGenerationParameters(Func<QualityLevel> DetermineQuality) : base(numQualities, DetermineQuality) { }
@@ -43,7 +43,6 @@ namespace RogueCrawler
             // I hope this shit gets meme'd on by the code review YouTubers
             // float dr = ((int)CreatureDifficulty + 1) / (float)EnumExt<QualityLevel>.Count;
 
-            LevelRange = Mathc.Max(LevelRange.Sort(), 1);
             ArmorChance = Math.Clamp(ArmorChance, 0.0f, 1.0f);
             WeaponChance = Math.Clamp(WeaponChance, 0.0f, 1.0f);
             MaxArmorPieces = Math.Clamp(MaxArmorPieces, 0, CreatureArmorSlots.TotalSlots);

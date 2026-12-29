@@ -32,20 +32,28 @@ namespace RogueCrawler
             if (IsLoaded)
                 return;
 
-            StreamReader reader = new StreamReader(DataPath);
-            string json = reader.ReadToEnd();
-            reader.Close();
-
-            int index = 0;
-            var serializer = JsonSerializer.CreateDefault();
-            var jArray = JsonConvert.DeserializeObject<JArray>(json);
-
-            foreach (var obj in jArray)
+            try
             {
-                var data = (CreatureSkillTypeData)serializer.Deserialize(new JTokenReader(obj), typeof(CreatureSkillTypeData));
-                SkillData.Add(data.SkillName, data);
-                data.Initlialize();
-                ++index;
+                StreamReader reader = new StreamReader(DataPath);
+                string json = reader.ReadToEnd();
+                reader.Close();
+
+                int index = 0;
+                var serializer = JsonSerializer.CreateDefault();
+                var jArray = JsonConvert.DeserializeObject<JArray>(json);
+
+                foreach (var obj in jArray)
+                {
+                    var data = (CreatureSkillTypeData)serializer.Deserialize(new JTokenReader(obj), typeof(CreatureSkillTypeData));
+                    SkillData.Add(data.SkillName, data);
+                    data.Initlialize();
+                    ++index;
+                }
+            }
+            catch(Exception ex)
+            {
+                foreach (var skill in GetDefaultTypes())
+                    SkillData.Add(skill.SkillName, skill);
             }
 
             IsLoaded = true;

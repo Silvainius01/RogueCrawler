@@ -52,6 +52,28 @@ namespace RogueCrawler
             _                        => DungeonConstants.SkillMasteryTitleError
         };
 
+        public static QualityLevel MasteryToQuality(MasteryLevel masteryLevel) => masteryLevel switch
+        {
+            MasteryLevel.Novice      => QualityLevel.Low,
+            MasteryLevel.Apprentice  => QualityLevel.Normal,
+            MasteryLevel.Adept       => QualityLevel.Superior,
+            MasteryLevel.Expert      => QualityLevel.Exalted,
+            MasteryLevel.Master      => QualityLevel.Legendary,
+            MasteryLevel.Grandmaster => QualityLevel.Divine,
+            _                        => QualityLevel.Normal
+        };
+
+        public static MasteryLevel QualityToMastery(QualityLevel quality) => quality switch
+        {
+            QualityLevel.Low        => MasteryLevel.Novice,
+            QualityLevel.Normal     => MasteryLevel.Apprentice,
+            QualityLevel.Superior   => MasteryLevel.Adept,
+            QualityLevel.Exalted    => MasteryLevel.Expert,
+            QualityLevel.Legendary  => MasteryLevel.Master,
+            QualityLevel.Divine     => MasteryLevel.Grandmaster,
+            _                       => MasteryLevel.Apprentice
+        };
+
         public static float CalcStatPoints(Creature c, AttributeType major, AttributeType minor1, AttributeType minor2)
         {
             return

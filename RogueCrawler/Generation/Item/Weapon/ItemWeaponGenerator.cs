@@ -106,8 +106,8 @@ namespace RogueCrawler
                 WeaponType = DungeonConstants.WeaponTypeBlunt,
                 ItemName = "Bare Fists",
                 Handedness = ItemWeaponHandedness.Both,
-                MajorAttribute = AttributeType.STR,
-                MinorAttribute = AttributeType.DEX,
+                MajorAttribute = wtd.MajorAttribute,
+                MinorAttribute = wtd.MinorAttribute,
                 Material = MaterialTypeManager.DefaultMaterial
             };
 

@@ -80,11 +80,12 @@ namespace RogueCrawler
         /// <returns></returns>
         public static QualityLevel GetRandomQuality() => CommandEngine.Random.NextFloat() switch
         {
-            <= 0.2f => QualityLevel.Low,
-            <= 0.7f => QualityLevel.Normal,
-            <= 0.9f => QualityLevel.Superior,
-            <= 0.975f => QualityLevel.Exalted,
-            _ => QualityLevel.Legendary
+            <= 0.2f     => QualityLevel.Low,        // 20%
+            <= 0.7f     => QualityLevel.Normal,     // 50%
+            <= 0.9f     => QualityLevel.Superior,   // 20%
+            <= 0.975f   => QualityLevel.Exalted,    // 7.5%
+            <= 0.999f   => QualityLevel.Legendary,  // 2.4%
+            _           => QualityLevel.Divine      // 0.1% (1 in 1000)
         };
         public static Vector2Int GetBaseQualityRange(QualityLevel quality)
         {

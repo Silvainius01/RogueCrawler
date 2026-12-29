@@ -8,21 +8,25 @@ namespace RogueCrawler
 {
     class CreatureGenerationPresets
     {
-        public static readonly Vector2Int LowSkillRange = new Vector2Int(1, 25);
-        public static readonly Vector2Int MidSkillRange = new Vector2Int(25, 40);
-        public static readonly Vector2Int HighSkillRange = new Vector2Int(40, 60);
-        public static readonly Vector2Int RenownedSkillRange = new Vector2Int(60, 90);
-        public static readonly Vector2Int LegendarySkillRange = new Vector2Int(85, 100);
-        public static readonly Vector2Int AnySkillRange = new Vector2Int(1, 100);
-        public static Vector2Int GetBaseSkillRange(QualityLevel level)
+        public static readonly Vector2Int NoviceSkillRange = new Vector2Int(0, 9); // 10%
+        public static readonly Vector2Int ApprenticeSkillRange = new Vector2Int(10, 29); // 20%
+        public static readonly Vector2Int AdeptSkillRange = new Vector2Int(30, 49); // 20%
+        public static readonly Vector2Int ExpertSkillRange = new Vector2Int(50, 69); // 20%
+        public static readonly Vector2Int MasterSkillRange = new Vector2Int(70, 89); // 20%
+        public static readonly Vector2Int GrandmasterSkillRange = new Vector2Int(90, 100); // 10%
+        public static readonly Vector2Int AnySkillRange = new Vector2Int(0, 100);
+        public static Vector2Int GetBaseSkillRange(QualityLevel skillQuality)
+            => GetBaseSkillRange(DungeonHelper.QualityToMastery(skillQuality));
+        public static Vector2Int GetBaseSkillRange(MasteryLevel level)
         {
             switch (level)
             {
-                case QualityLevel.Low: return LowSkillRange;
-                case QualityLevel.Normal: return MidSkillRange;
-                case QualityLevel.Superior: return HighSkillRange;
-                case QualityLevel.Exalted: return RenownedSkillRange;
-                case QualityLevel.Legendary: return LegendarySkillRange;
+                case MasteryLevel.Novice: return NoviceSkillRange;
+                case MasteryLevel.Apprentice: return ApprenticeSkillRange;
+                case MasteryLevel.Adept: return AdeptSkillRange;
+                case MasteryLevel.Expert: return ExpertSkillRange;
+                case MasteryLevel.Master: return MasterSkillRange;
+                case MasteryLevel.Grandmaster: return GrandmasterSkillRange;
             }
             return AnySkillRange;
         }
@@ -54,7 +58,7 @@ namespace RogueCrawler
 
         public static ItemArmorGenerationParameters DefaultCreatureArmorParams(CreatureGenerationParameters cParams)
         {
-            var aParams = new ItemArmorGenerationParameters(cParams.ArmorQuality, cParams.Qualities[1]);
+            var aParams = new ItemArmorGenerationParameters(cParams.ArmorQuality, cParams.QualityBias);
            
             return aParams;
         }
