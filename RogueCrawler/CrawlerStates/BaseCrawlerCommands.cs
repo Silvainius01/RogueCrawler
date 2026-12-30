@@ -8,16 +8,8 @@ namespace RogueCrawler
     {
         protected DungeonCrawlerManager crawlerManager;
 
-        protected Dungeon dungeon
-        {
-            get => crawlerManager.dungeon;
-            set { crawlerManager.dungeon = value; }
-        }
-        protected PlayerCharacter player
-        {
-            get => crawlerManager.player;
-            set { crawlerManager.player = value; }
-        }
+        protected Dungeon dungeon => crawlerManager.dungeon;
+        protected PlayerCharacter player => crawlerManager.player;
 
         public BaseCrawlerStateManager(DungeonCrawlerManager manager)
         {

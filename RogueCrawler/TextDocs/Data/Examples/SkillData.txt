@@ -1,0 +1,142 @@
+[
+    {
+        "MergeMode": 4, // 4 by default. 0 = None, 1 = Least (only the smallest link is used), 2 = Greatest (only the greatest link is used), 3 = Normalized (Links are divided by the greatest influence, then summed), 4 = Additive, 5 = Multiplicative
+        "AddSelfToLinkedSkills": true, // True by default. If false, this self influence will be merged independantly from other linked skills.
+        "SelfInfluence": {
+            // Value: Skills use their level as the value.
+            "Influence": 1.25, // Influence value to use against value.
+            "Threshold": 0.0, // Compared against value for certain condition modes
+            "ModifierMode": 0, // 0 = Multiplier (value * influence), 1 = Divisor (value / influence), 2 = Dividend (influence / value), 3 = Addend (value + influence), 4 = Exponent (value ^ influence), 5 = ExponentBase (influence ^ value), 6 = Logarithm (Log_influence(value)), 7 = Root (Nth root of value)
+            "ConditionMode": 1, // 0 = Never (this link is ignored), 1 = Always (this link is always calculated), 2 = ThresholdBelow (Calculated if the value is below threshold), 3 = ThresholdAbove (calculated if value is above threshold)
+            "SkillName": "Evasion" // Linked skill name
+            // This link results in: EvasionLevel * 1.25, always calculate.
+        },
+        "DefaultArmorCoverageInf": { // If an armor class isnt linked, this default link is used instead. 
+            // Value: Armor Classes use their total coverage as the value.
+            "Influence": 1.0,
+            "Threshold": 0.0,
+            "ModifierMode": 0,
+            "ConditionMode": 1,
+            "ArmorClass": "DEFAULT_ARMOR_LINK" // Name of linked armor class. Irrevelant here.
+            // This link results in: ClassCoverage * 1, Always calculate.
+            // For evasion specifically, this results in Medium Armor's influence being its coverage.
+        },
+        "PostProcessing": [ // These modifiers apply to the total influence after all other links are calculated
+            {
+                "Influence": 0.01,
+                "Threshold": 0.0,
+                "ModifierMode": 0,
+                "ConditionMode": 1
+                // This modifier results in: TotalInfluence * 0.01, always calculate
+            }
+        ],
+        "LinkedSkills": {
+            "Links": [],
+            "PostProcessing": [],
+            "MergeMode": 0
+            // Evasion has no other linked skills.
+        },
+        "LinkedAttributes": {
+            // 0 = STR, 1 = CON, 2 = AGI, 3 = DEX, 4 = INT, 5 = WIL, 6 = CHA, 7 = LCK
+            // Attributes use their PERCENTAGE as their linked value. 
+            "Links": [
+                {
+                    "Influence": 1.0,
+                    "Threshold": 0.0,
+                    "ModifierMode": 0,
+                    "ConditionMode": 1,
+                    "Attribute": 3
+                    // Results in pDex * 1
+                },
+                {
+                    "Influence": 0.5,
+                    "Threshold": 0.0,
+                    "ModifierMode": 0,
+                    "ConditionMode": 1,
+                    "Attribute": 2
+                    // pAGI * 0.5
+                }
+            ],
+            "PostProcessing": [],
+            "MergeMode": 4 // Additive
+            // Result = pDEX + (pAGI * 0.5)
+        },
+        "LinkedArmors": {
+            "Links": [
+                {
+                    "Influence": 0.0,
+                    "Threshold": 0.0,
+                    "ModifierMode": 0,
+                    "ConditionMode": 1,
+                    "ArmorClass": "Unarmored"
+                    // UnarmoredCoverage * 0 -> Unarmored does not affect evasion
+                },
+                {
+                    "Influence": 0.0,
+                    "Threshold": 0.0,
+                    "ModifierMode": 0,
+                    "ConditionMode": 1,
+                    "ArmorClass": "Clothing"
+                    // ClothingCoverage * 0 -> Clothing does not affect evasion
+                },
+                {
+                    "Influence": 0.5,
+                    "Threshold": 0.0,
+                    "ModifierMode": 0,
+                    "ConditionMode": 1,
+                    "ArmorClass": "Light"
+                    // LightCoverage * 0.5 -> Light armor penalty is half coverage
+                },
+                {
+                    "Influence": 2.0,
+                    "Threshold": 0.0,
+                    "ModifierMode": 0,
+                    "ConditionMode": 1,
+                    "ArmorClass": "Heavy"
+                    // HeavyCoverage * 2 -> Heavy armor penalty is double coverage
+                }
+            ],
+            "PostProcessing": [ 
+                // Link lists can also have postprocessing. 
+                // A modifier always sets the current influence to its result.
+                // Modifiers are processed in the order they are listed.
+                {
+                    "Influence": 1.0,
+                    "Threshold": 0.0,
+                    "ModifierMode": 3, // addend
+                    "ConditionMode": 1
+                    // Results in EvasionInfluence = EvasionInfluence + 1
+                },
+                {
+                    "Influence": 1.0,
+                    "Threshold": 0.0,
+                    "ModifierMode": 2, // Dividend
+                    "ConditionMode": 1
+                    // Results in EvasionInfluence = (1 / EvasionInfluence)
+                }
+                // Thus: FinalInfluence = 1 / (1 + EvasionInfluence)
+            ],
+            "MergeMode": 4 // Additive. How the armor class modifiers are merged
+            // Result = 1 / (1 + (LightCoverage*0.5 + MediumCoverage + HeavyCoverage*2))
+        },
+        "LinkedStats": {
+            // You can link stats to skills as well.
+            // Stat value is also the percent remaining
+            // StatIndex -> 0 = Health, 1 = Fatigue, 2 = Mana
+            "Links": [
+                {
+                    "Influence": 0.25,
+                    "Threshold": 0.0,
+                    "ModifierMode": 3, // Addend
+                    "ConditionMode": 1, 
+                    "StatIndex": 1 // Fatigue
+                }
+                // Result = pFatigue + 0.25
+            ],
+            "PostProcessing": [],
+            "MergeMode": 4 // Additive
+        }
+    // FINAL RESULT 
+    // Evasion = (SkillInf + AttrInf + ArmorInf + StatInf) * 0.01
+    }
+]

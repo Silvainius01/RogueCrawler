@@ -199,8 +199,8 @@ namespace RogueCrawler
                 float mCoverage = skillData.LinkedArmors.Calculate(this);
                 float mAttrs = skillData.LinkedAttributes.Calculate(this);
                 float mStats = skillData.LinkedStats.Calculate(this);
+                float influence = skillData.CalculateInfluence(this);
                 return mSkills * mCoverage * mAttrs * mStats;
-                // return skillData.CalculateInfluence(this);
             }
 
             float chance = 0.01f;

@@ -78,7 +78,7 @@ namespace RogueCrawler
         public override void StartCrawlerState()
         {
             DungeonSize size = (DungeonSize)Math.Min(EnumExt<DungeonSize>.Count - 1, player.Level / DungeonSettings.LevelsPerDungeonSizeUnlock);
-            dungeon = crawlerManager.GenerateDungeon(size);
+            crawlerManager.dungeon = crawlerManager.GenerateDungeon(size);
 
             Console.WriteLine(player.InspectString($"Your Stats:\n  Name: {player.ObjectName}", 0));
             Console.WriteLine("\nEnter To Continue...");

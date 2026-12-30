@@ -53,7 +53,10 @@ namespace RogueCrawler
             catch(Exception ex)
             {
                 foreach (var skill in GetDefaultTypes())
+                {
                     SkillData.Add(skill.SkillName, skill);
+                    skill.Initlialize();
+                }
             }
 
             IsLoaded = true;
@@ -66,7 +69,7 @@ namespace RogueCrawler
                 new CreatureSkillTypeData("Evasion", 1.25f, ModifierMode.Multiplier, ConditionMode.Always)
                 {
                     // Undefined armor applies coverage as-is (e.g. medium armor)
-                    DefaultArmorCoverageInf = new LinkedArmorClass("DEFAULT_ARMOR_LINK", 1.0f, ModifierMode.Multiplier, ConditionMode.Never),
+                    DefaultArmorCoverageInf = new LinkedArmorClass("DEFAULT_ARMOR_LINK", 1.0f, ModifierMode.Multiplier, ConditionMode.Always),
                     LinkedArmors = new LinkedArmorClassList(InfluenceMergeMode.Additive)
                     {
                         Links = new List<LinkedArmorClass>()

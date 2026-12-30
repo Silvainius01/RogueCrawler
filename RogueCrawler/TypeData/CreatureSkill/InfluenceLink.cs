@@ -54,14 +54,6 @@ namespace RogueCrawler
             ConditionMode = otherLink.ConditionMode;
         }
 
-        public bool CanCalculate(T argument)
-        {
-            float lv = GetLinkedValue(argument);
-            return ConditionMode != ConditionMode.Never
-               && (ConditionMode == ConditionMode.ThresholdAbove && lv > Influence)
-               && (ConditionMode == ConditionMode.ThresholdBelow && lv < Influence);
-        }
-
         bool CanCalculate(float lv)
         {
             switch (ConditionMode)

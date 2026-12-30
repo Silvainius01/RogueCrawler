@@ -6,6 +6,7 @@ using CommandEngine;
 using System.IO;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using System.Runtime.CompilerServices;
 
 namespace RogueCrawler
 {
@@ -83,7 +84,7 @@ namespace RogueCrawler
             var jObject = JsonConvert.DeserializeObject<JObject>(json);
             var serializedPlayer = (SerializedCharacter)serializer.Deserialize(new JTokenReader(jObject), typeof(SerializedCharacter));
 
-            player = serializedPlayer.GetDeserialized();
+            crawlerManager.player = serializedPlayer.GetDeserialized();
             Console.WriteLine("Successfully loaded character.");
         }
 

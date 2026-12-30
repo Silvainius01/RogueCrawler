@@ -118,7 +118,7 @@ namespace RogueCrawler
 
         static QualityLevel GetChestItemQuality()
         {
-            double r = CommandEngine.Random.NormalDouble;
+            double r = CommandEngine.Random.Double;
 
             if (r < 0.5) // 50%
                 return QualityLevel.Normal;

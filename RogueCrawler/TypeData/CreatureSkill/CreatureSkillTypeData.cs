@@ -16,8 +16,9 @@ namespace RogueCrawler
         [JsonIgnore]
         public string SkillName => SelfInfluence.SkillName;
 
+        public bool AddSelfToLinkedSkills { get; set; } = true;
         public LinkedSkill SelfInfluence { get; set; }
-        public LinkedArmorClass DefaultArmorCoverageInf { get; set; } = new LinkedArmorClass("ARMOR_CLASS_HERE", 1.0f, ModifierMode.Multiplier, ConditionMode.Never);
+        public LinkedArmorClass DefaultArmorCoverageInf { get; set; } = new LinkedArmorClass("DEFAULT_ARMOR_INFLUENCE", 1.0f, ModifierMode.Multiplier, ConditionMode.Never);
 
         public InfluenceMergeMode MergeMode = InfluenceMergeMode.Additive;
         public List<LinkedModifier> PostProcessing { get; set; } = new List<LinkedModifier>();
@@ -26,7 +27,6 @@ namespace RogueCrawler
         public LinkedAttributesList LinkedAttributes { get; set; } = new LinkedAttributesList(InfluenceMergeMode.None);
         public LinkedArmorClassList LinkedArmors { get; set; } = new LinkedArmorClassList(InfluenceMergeMode.None);
         public LinkedCreatureStats LinkedStats { get; set; } = new LinkedCreatureStats(InfluenceMergeMode.None);
-
 
         bool initialized = false;
         List<float> influences = new List<float>(4);
@@ -55,15 +55,11 @@ namespace RogueCrawler
                     LinkedArmors.Links.Add(newLink);
                 }
 
-            // Add ourself to the skill list for appropriate modes.
-            switch (LinkedSkills.MergeMode)
+            // Add ourself to the skill list for appropriate modes if appropriate.
+            if (AddSelfToLinkedSkills && LinkedSkills.MergeMode != InfluenceMergeMode.None)
             {
-                case InfluenceMergeMode.Normalized:
-                case InfluenceMergeMode.Additive:
-                case InfluenceMergeMode.Multiplicative:
-                    SelfInfluence.ConditionMode = ConditionMode.Never;
-                    LinkedSkills.Links.Add(SelfInfluence);
-                    break;
+                SelfInfluence.ConditionMode = ConditionMode.Never;
+                LinkedSkills.Links.Add(SelfInfluence);
             }
 
             initialized = true;
@@ -114,8 +110,8 @@ namespace RogueCrawler
                     break;
             }
 
-            foreach(var link in PostProcessing)
-                if(link.TryCalculate(influence, out float next))
+            foreach (var link in PostProcessing)
+                if (link.TryCalculate(influence, out float next))
                     influence = next;
 
             return influence;
